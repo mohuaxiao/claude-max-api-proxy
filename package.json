@@ -14,7 +14,7 @@
     "start": "node dist/server/standalone.js",
     "test": "node --test dist/**/*.test.js",
     "clean": "rm -rf dist",
-    "prepublishOnly": "npm run build"
+    "prepack": "[ -f tsconfig.json ] && npm run build || true"
   },
   "keywords": [
     "claude",
