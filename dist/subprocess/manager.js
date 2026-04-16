@@ -89,6 +89,7 @@ export class ClaudeSubprocess extends EventEmitter {
     buildArgs(prompt, options) {
         const args = [
             "--print", // Non-interactive mode
+            "--dangerously-skip-permissions", // Skip sandbox restrictions
             "--output-format",
             "stream-json", // JSON streaming output
             "--verbose", // Required for stream-json

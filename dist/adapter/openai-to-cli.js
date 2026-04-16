@@ -32,6 +32,21 @@ export function extractModel(model) {
     return "opus";
 }
 /**
+ * Extract text from OpenAI content field (handles both string and array formats)
+ */
+function extractContent(content) {
+    if (typeof content === "string") {
+        return content;
+    }
+    if (Array.isArray(content)) {
+        return content
+            .filter((p) => p.type === "text")
+            .map((p) => p.text)
+            .join("");
+    }
+    return String(content ?? "");
+}
+/**
  * Convert OpenAI messages array to a single prompt string for Claude CLI
  *
  * Claude Code CLI in --print mode expects a single prompt, not a conversation.
@@ -40,18 +55,19 @@ export function extractModel(model) {
 export function messagesToPrompt(messages) {
     const parts = [];
     for (const msg of messages) {
+        const text = extractContent(msg.content);
         switch (msg.role) {
             case "system":
                 // System messages become context instructions
-                parts.push(`<system>\n${msg.content}\n</system>\n`);
+                parts.push(`<system>\n${text}\n</system>\n`);
                 break;
             case "user":
                 // User messages are the main prompt
-                parts.push(msg.content);
+                parts.push(text);
                 break;
             case "assistant":
                 // Previous assistant responses for context
-                parts.push(`<previous_response>\n${msg.content}\n</previous_response>\n`);
+                parts.push(`<previous_response>\n${text}\n</previous_response>\n`);
                 break;
         }
     }
